@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>認定こども園 処遇改善等加算（区分1〜3）入力シート</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- iOS用（ホーム画面追加時の見え方） -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  </head>
+
+  <body>
+    <header>
+      <h1>認定こども園 処遇改善等加算（区分1〜3）入力シート</h1>
+      <p>
+        計算はまだ実装しない前提で、必要な数値を入力できるようにした「入力用ページ」です。<br />
+        地域・自治体側で決まる数値には
+        <span class="chip muni">地</span>、施設（園）で決まる数値には
+        <span class="chip fac">施</span> を付けています。
+      </p>
+
+      <div class="card">
+        <div class="legend">
+          <span class="chip muni">地</span
+          >自治体・公定価格（単価表/地域区分/様式）で決まる
+          <span class="chip fac">施</span
+          >施設（園の実績/見込み/職員構成）で決まる
+          <span class="chip calc">計</span>計算結果（今回は入力不要）
+        </div>
+      </div>
+
+      <details class="drop">
+        <summary>マクロ/ミクロ（説明：ドロップダウン）</summary>
+        <p>
+          <strong>マクロ：</strong
+          >区分1〜3の加算は、職員の処遇改善を目的に公定価格に上乗せされます。<br />
+          <strong>ミクロ：</strong
+          >このページは「必要な数値の入力」を最小限で行うための台紙です。計算は後から追加できます。
+        </p>
+      </details>
+    </header>
+
+    <main>
+      <form id="dataForm">
+        <!-- 1) 基本情報 -->
+        <section class="card">
+          <h2>1）基本情報（単価表を引くための前提）</h2>
+          <p class="muted">
+            ここは「単価を引く／率cを引く／人数Nを確定する」ための土台です。
+          </p>
+
+          <div class="row two">
+            <div>
+              <label><span class="chip muni">地</span>当年度（年度）</label>
+              <input name="year" type="text" placeholder="例：2026年度" />
+              <div class="hint">
+                自治体様式に合わせて表記（西暦/年度）を統一してください。
+              </div>
+            </div>
+
+            <div>
+              <label><span class="chip muni">地</span>地域区分</label>
+              <input name="region_class" type="text" placeholder="例：20/100" />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row three">
+            <div>
+              <label><span class="chip muni">地</span>利用定員（1号）</label>
+              <input
+                name="capacity_1go"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：30"
+              />
+            </div>
+            <div>
+              <label><span class="chip muni">地</span>利用定員（2号）</label>
+              <input
+                name="capacity_2go"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：40"
+              />
+            </div>
+            <div>
+              <label><span class="chip muni">地</span>利用定員（3号）</label>
+              <input
+                name="capacity_3go"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：20"
+              />
+            </div>
+          </div>
+
+          <div class="row two top10">
+            <div>
+              <label
+                ><span class="chip muni">地</span>認定区分（標準/短時間）</label
+              >
+              <select name="time_type">
+                <option value="">選択してください</option>
+                <option value="standard">標準時間</option>
+                <option value="short">短時間</option>
+              </select>
+            </div>
+            <div>
+              <label
+                ><span class="chip muni">地</span
+                >年齢区分（単価表に合わせる）</label
+              >
+              <input
+                name="age_class"
+                type="text"
+                placeholder="例：3歳以上 / 3歳未満 / 4歳以上 など"
+              />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row two">
+            <div>
+              <label
+                ><span class="chip fac">施</span>見込平均利用子ども数
+                N（人）</label
+              >
+              <input
+                name="expected_children_n"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：40"
+              />
+              <div class="hint">
+                区分1+2の算定で使う「人数N」。年齢区分ごとに分ける場合は下のテーブルに入れてください（計算は未実装）。
+              </div>
+            </div>
+            <div>
+              <label><span class="chip fac">施</span>メモ（任意）</label>
+              <textarea
+                name="basic_notes"
+                placeholder="例：年齢区分の切り方／様式の注意点など"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3 class="sub">年齢区分別の入力（任意：分割計算用の下準備）</h3>
+          <p class="small">
+            自治体様式が「年齢区分×認定区分」で分かれている場合に備えて、区分名と人数などをメモできます（計算は未実装）。
+          </p>
+
+          <!-- ★ 追加：行追加ボタン -->
+          <div class="actions compact">
+            <button type="button" class="primary" id="btnAddAgeRow">
+              ＋ 行を追加
+            </button>
+            <span class="small">（必要なだけ増やせます）</span>
+          </div>
+
+          <table aria-label="年齢区分別テーブル">
+            <thead>
+              <tr>
+                <th>区分名（自由記入）</th>
+                <th>認定区分</th>
+                <th>標準/短時間</th>
+                <th><span class="chip fac">施</span>見込平均利用 N</th>
+                <th><span class="chip muni">地</span>基礎単価U</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+
+            <!-- ★ 変更：tbodyはJSで作る -->
+            <tbody id="ageTableBody"></tbody>
+          </table>
+        </section>
+
+        <!-- 2) 区分1+2 -->
+        <section class="card">
+          <h2>2）区分1＋区分2（合算）の入力欄（計算は未実装）</h2>
+          <p class="small">
+            将来の計算用に、<span class="mono">U, a, b, c, N, M</span>
+            を入力できます。
+          </p>
+
+          <div class="row two">
+            <div>
+              <label
+                ><span class="chip fac">施</span>職員の平均経験年数（年）</label
+              >
+              <input
+                name="avg_experience_years"
+                type="number"
+                min="0"
+                step="0.1"
+                placeholder="例：8.5"
+              />
+            </div>
+
+            <div>
+              <label
+                ><span class="chip fac">施</span>賃金改善実施期間
+                M（か月）</label
+              >
+              <input
+                name="months_m_k12"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：12"
+              />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row three">
+            <div>
+              <label><span class="chip muni">地</span>基礎単価 U（円）</label>
+              <input
+                name="unit_u"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：510"
+              />
+              <div class="hint">
+                単価表から取得（年齢区分・認定区分等により行が変わる）。
+              </div>
+            </div>
+
+            <div>
+              <label
+                ><span class="chip muni">地</span>加算率 a（区分1側）</label
+              >
+              <input
+                name="rate_a"
+                type="number"
+                step="0.01"
+                placeholder="例：12（%） または 0.12"
+              />
+              <div class="hint">
+                後で計算するなら、入力形式（%か小数か）を統一するのがおすすめ。
+              </div>
+            </div>
+
+            <div>
+              <label
+                ><span class="chip muni">地</span>加算率 b（区分2側）</label
+              >
+              <input
+                name="rate_b"
+                type="number"
+                step="0.01"
+                placeholder="例：7（%） または 0.07"
+              />
+            </div>
+          </div>
+
+          <div class="row two top10">
+            <div>
+              <label
+                ><span class="chip muni">地</span>加算率 c（注2など）</label
+              >
+              <input
+                name="rate_c"
+                type="number"
+                step="0.01"
+                placeholder="例：2.6（%相当）"
+              />
+              <div class="hint">
+                地域区分・標準/短時間などで表から決まることが多い。
+              </div>
+            </div>
+
+            <div>
+              <label
+                ><span class="chip fac">施</span>見込平均利用子ども数
+                N（人）</label
+              >
+              <input
+                name="children_n_k12"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：40"
+              />
+            </div>
+          </div>
+
+          <div class="row top10">
+            <div>
+              <label>メモ（任意：率の表記統一ルールなど）</label>
+              <textarea
+                name="k12_notes"
+                placeholder="例：a,bは%入力、cは%相当で入力、など"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3) 区分3 -->
+        <section class="card">
+          <h2>3）区分3の入力欄（計算は未実装）</h2>
+
+          <div class="row two">
+            <div>
+              <label
+                ><span class="chip fac">施</span>賃金改善実施期間
+                M（か月）</label
+              >
+              <input
+                name="months_m_k3"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：12"
+              />
+            </div>
+            <div>
+              <label><span class="chip fac">施</span>基礎職員数（人）</label>
+              <input
+                name="base_staff_count"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：12"
+              />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row two">
+            <div>
+              <label
+                ><span class="chip muni">地</span>区分3-① 単価①（円）</label
+              >
+              <input
+                name="k3_unit_1"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：40000（相当）"
+              />
+            </div>
+            <div>
+              <label
+                ><span class="chip muni">地</span>区分3-② 単価②（円）</label
+              >
+              <input
+                name="k3_unit_2"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：5000（相当）"
+              />
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3 class="sub">対象者カウント（人数）</h3>
+          <div class="row three">
+            <div>
+              <label
+                ><span class="chip fac">施</span>副主任保育士等（人数）</label
+              >
+              <input
+                name="k3_subchief_count"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：2"
+              />
+            </div>
+            <div>
+              <label
+                ><span class="chip fac">施</span
+                >職務分野別リーダー等（人数）</label
+              >
+              <input
+                name="k3_field_leader_count"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：3"
+              />
+            </div>
+            <div>
+              <label
+                ><span class="chip fac">施</span
+                >研修修了した主任保育士等（人数）</label
+              >
+              <input
+                name="k3_trained_chief_count"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：1"
+              />
+            </div>
+          </div>
+
+          <div class="row two top10">
+            <div>
+              <label
+                ><span class="chip fac">施</span>研修修了者数（人数）</label
+              >
+              <input
+                name="k3_trained_total"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：6"
+              />
+              <div class="hint">
+                自治体様式によっては「研修修了者」判定日（例：4/1）に注意。
+              </div>
+            </div>
+            <div>
+              <label>メモ（任意：役職定義や数え方）</label>
+              <textarea
+                name="k3_notes"
+                placeholder="例：対象者の範囲、兼務の扱い等"
+              ></textarea>
+            </div>
+          </div>
+
+          <p class="small">
+            <span class="chip calc">計</span
+            >人数A/人数Bは後で計算を実装する前提（今回は入力不要）。
+          </p>
+        </section>
+
+        <!-- 4) 実績確認 -->
+        <section class="card">
+          <h2>4）実績確認（共通）の入力欄（計算/判定は未実装）</h2>
+
+          <div class="row three">
+            <div>
+              <label
+                ><span class="chip muni">地</span
+                >自治体から園に給付された加算の総額（円）</label
+              >
+              <input
+                name="total_paid_by_muni"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：5284800"
+              />
+            </div>
+            <div>
+              <label
+                ><span class="chip fac">施</span
+                >職員に支給した賃金改善の総額（円）</label
+              >
+              <input
+                name="total_wage_improvement"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：5000000"
+              />
+            </div>
+            <div>
+              <label
+                ><span class="chip fac">施</span
+                >法定福利費等の事業主負担増（円）</label
+              >
+              <input
+                name="total_employer_burden_increase"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="例：300000"
+              />
+            </div>
+          </div>
+
+          <div class="row top10">
+            <div>
+              <label
+                ><span class="chip fac">施</span
+                >賃金総額（比較用：当年度/基準年度/調整）※必要な場合</label
+              >
+              <textarea
+                name="wage_total_notes"
+                placeholder="例：当年度賃金総額=..., 基準年度賃金総額=..., 除外・調整=..."
+              ></textarea>
+              <div class="hint">
+                区分2の比較・調整に使う数値をまとめてメモする用途です。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5) 手続き -->
+        <section class="card">
+          <h2>5）手続きメモ（任意）</h2>
+          <div class="row two">
+            <div>
+              <label
+                ><span class="chip muni">地</span
+                >自治体の様式・提出物メモ</label
+              >
+              <textarea
+                name="paperwork_memo"
+                placeholder="例：誓約書の様式名、提出期限、提出先など"
+              ></textarea>
+            </div>
+            <div>
+              <label>備考</label>
+              <textarea name="misc_memo" placeholder="自由記入"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- 保存・書き出し -->
+        <section class="card">
+          <h2>入力データの保存（記録用：計算なし）</h2>
+          <p class="small">
+            保存/読込/JSON書き出しのみ。ローカル端末内で完結します。
+          </p>
+
+          <div class="actions">
+            <button type="button" class="primary" id="btnSave">
+              保存（この端末のブラウザ）
+            </button>
+            <button type="button" id="btnLoad">
+              読込（この端末のブラウザ）
+            </button>
+            <button type="button" id="btnExport">JSON書き出し</button>
+            <button type="button" class="danger" id="btnClear">全消去</button>
+          </div>
+
+          <p class="small" id="status" aria-live="polite"></p>
+        </section>
+      </form>
+    </main>
+
+    <footer>
+      <p>ジムラック 2026</p>
+    </footer>
+
+    <script>
+      (function () {
+        const form = document.getElementById("dataForm");
+        const status = document.getElementById("status");
+        const STORAGE_KEY = "shogu_kaizen_form_v1";
+
+        // ===== 年齢区分テーブル（行追加/削除） =====
+        const ageBody = document.getElementById("ageTableBody");
+        const btnAddAgeRow = document.getElementById("btnAddAgeRow");
+
+        // 現在の最大index（nameが age_rows_{i}_... の i）
+        function getCurrentMaxAgeIndex() {
+          const inputs = ageBody.querySelectorAll(
+            "input[name^='age_rows_'], select[name^='age_rows_']",
+          );
+          let max = 0;
+          inputs.forEach((el) => {
+            const m = el.name.match(/^age_rows_(\d+)_/);
+            if (m) max = Math.max(max, parseInt(m[1], 10));
+          });
+          return max;
+        }
+
+        function createAgeRow(index) {
+          const tr = document.createElement("tr");
+          tr.dataset.ageIndex = String(index);
+
+          tr.innerHTML = `
+            <td><input name="age_rows_${index}_name" type="text" placeholder="例：3歳以上（2号）" /></td>
+            <td>
+              <select name="age_rows_${index}_nintei">
+                <option value="">-</option>
+                <option value="1go">1号</option>
+                <option value="2go">2号</option>
+                <option value="3go">3号</option>
+              </select>
+            </td>
+            <td>
+              <select name="age_rows_${index}_time">
+                <option value="">-</option>
+                <option value="standard">標準</option>
+                <option value="short">短時間</option>
+              </select>
+            </td>
+            <td><input name="age_rows_${index}_n" type="number" min="0" step="1" placeholder="例：40" /></td>
+            <td><input name="age_rows_${index}_u" type="number" min="0" step="1" placeholder="例：510" /></td>
+            <td class="cell-actions">
+              <button type="button" class="btnSmall danger" data-remove-age="${index}">削除</button>
+            </td>
+          `;
+          return tr;
+        }
+
+        function addAgeRow() {
+          const next = getCurrentMaxAgeIndex() + 1;
+          ageBody.appendChild(createAgeRow(next));
+        }
+
+        // 保存データから必要な行数を確保（ロード時に使う）
+        function ensureAgeRowsForData(dataObj, minDefault = 3) {
+          let max = 0;
+          for (const key of Object.keys(dataObj || {})) {
+            const m = key.match(/^age_rows_(\d+)_/);
+            if (m) max = Math.max(max, parseInt(m[1], 10));
+          }
+          if (max === 0) max = minDefault;
+
+          ageBody.innerHTML = "";
+          for (let i = 1; i <= max; i++) ageBody.appendChild(createAgeRow(i));
+        }
+
+        // 削除（イベント委任）
+        ageBody.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-remove-age]");
+          if (!btn) return;
+          const idx = btn.getAttribute("data-remove-age");
+          const tr = ageBody.querySelector(`tr[data-age-index="${idx}"]`);
+          if (!tr) return;
+
+          if (
+            !confirm("この行を削除しますか？（保存すると削除が反映されます）")
+          )
+            return;
+          tr.remove();
+        });
+
+        btnAddAgeRow.addEventListener("click", () => addAgeRow());
+
+        // 初期表示：3行
+        ensureAgeRowsForData({}, 3);
+
+        // ===== 保存/読込/JSON出力 =====
+        function setStatus(msg) {
+          status.textContent = msg;
+          setTimeout(() => {
+            if (status.textContent === msg) status.textContent = "";
+          }, 4000);
+        }
+
+        function formToObject(formEl) {
+          const data = {};
+          const fd = new FormData(formEl);
+          for (const [key, value] of fd.entries()) data[key] = value;
+          return data;
+        }
+
+        function objectToForm(formEl, data) {
+          for (const [key, value] of Object.entries(data)) {
+            const el = formEl.elements.namedItem(key);
+            if (!el) continue;
+            el.value = value;
+          }
+        }
+
+        document.getElementById("btnSave").addEventListener("click", () => {
+          const data = formToObject(form);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          setStatus("保存しました（この端末のブラウザ）");
+        });
+
+        document.getElementById("btnLoad").addEventListener("click", () => {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return setStatus("保存データが見つかりませんでした。");
+          try {
+            const data = JSON.parse(raw);
+
+            // ★ 追加：保存データに合わせて年齢区分テーブルの行を増減
+            ensureAgeRowsForData(data, 3);
+
+            objectToForm(form, data);
+            setStatus("読み込みました。");
+          } catch (e) {
+            setStatus("保存データの読み込みに失敗しました。");
+          }
+        });
+
+        document.getElementById("btnExport").addEventListener("click", () => {
+          const data = formToObject(form);
+          const blob = new Blob([JSON.stringify(data, null, 2)], {
+            type: "application/json",
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const stamp = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = `shogu_kaizen_input_${stamp}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          setStatus("JSONを書き出しました。");
+        });
+
+        document.getElementById("btnClear").addEventListener("click", () => {
+          if (
+            !confirm("入力内容をすべて消去しますか？（保存データも削除します）")
+          )
+            return;
+          form.reset();
+          localStorage.removeItem(STORAGE_KEY);
+
+          // ★ 追加：年齢区分テーブルは初期3行に戻す
+          ensureAgeRowsForData({}, 3);
+
+          setStatus("全消去しました。");
+        });
+      })();
+    </script>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js");
+        });
+      }
+    </script>
+  </body>
+</html>
